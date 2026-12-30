@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.vinograd.zivinice.Ekran
 import com.vinograd.zivinice.Navigator
+import com.vinograd.zivinice.platform.Datum
 import com.vinograd.zivinice.podaci.Cijena
 import com.vinograd.zivinice.podaci.Cjenovnik
 import com.vinograd.zivinice.podaci.Sorta
@@ -110,7 +111,7 @@ fun CjenovnikEkran(nav: Navigator) {
             }
         }
     }
-    val podnaslov = if (q.isEmpty() && filter == FilterCjen.SVE) "Sezona 2026 · ${sorte.size} sorti"
+    val podnaslov = if (q.isEmpty() && filter == FilterCjen.SVE) "Sezona ${Datum.danas().godina} · ${sorte.size} sorti"
     else "${rez.size} od ${sorte.size} sorti"
 
     Column(Modifier.fillMaxSize().background(Boje.Krem)) {

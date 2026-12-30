@@ -93,7 +93,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /** Sorte koje se ističu na početnoj (redom) — kao MainActivity.ISTAKNUTE. */
 private val ISTAKNUTE = listOf(
-    "Arkadia", "Kišmiš Lučistij", "Alvika", "Preobraženje", "Viktor",
+    "Arkadia", "Kišmiš Lučistij", "Alvika", "Preobraženje", "Kišmiš Avatar",
     "Bajkonur", "Kišmiš Veles", "Tajson", "Rusko rano", "Kodrianka",
 )
 

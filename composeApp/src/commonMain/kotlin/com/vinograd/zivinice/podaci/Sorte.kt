@@ -22,7 +22,7 @@ data class Sorta(
 
 /**
  * Centralni registar sorti (1:1 Sorte.java).
- *  1) UGRAĐENA lista — radi odmah i bez interneta.
+ *  1) UGRAĐENA lista (128 sorti, prepisana iz baze 30.12.2026) — radi odmah i bez interneta.
  *  2) Firebase "sorte/{kljuc}" — kad stigne, ZAMJENJUJE ugrađenu listu.
  */
 object Sorte {
@@ -39,127 +39,139 @@ object Sorte {
     private var poKljucu: Map<String, Sorta> = emptyMap()
 
     private fun s(naziv: String, boja: BojaBobice) = s(naziv, kljucOd(naziv), boja)
-    private fun s(naziv: String, kljuc: String, boja: BojaBobice) {
-        ugradjene.add(Sorta(naziv, kljuc, boja, kismisIzNaziva(naziv)))
+    private fun s(naziv: String, kljuc: String, boja: BojaBobice, kismis: Boolean = kismisIzNaziva(naziv)) {
+        ugradjene.add(Sorta(naziv, kljuc, boja, kismis))
     }
 
     init {
         s("Alinka", BojaBobice.BIJELA)
         s("Almira", BojaBobice.BIJELA)
         s("Alvika", BojaBobice.CRNA)
-        s("Aromatika", BojaBobice.BIJELA)
         s("Arkadia", BojaBobice.BIJELA)
-        s("Avtograf Kalugina", BojaBobice.CRNA)
-        s("Azija", BojaBobice.CRNA)
+        s("Aromatika", BojaBobice.BIJELA)
+        s("Autograf Kalugina", "avtografkalugina", BojaBobice.ROZA)   // preimenovana, ključ ostaje stari
         s("Bajkonur", BojaBobice.CRNA)
         s("Bananas", BojaBobice.BIJELA)
-        s("Basanti", BojaBobice.ROZA)
-        s("Bila Nadija", BojaBobice.BIJELA)
+        s("Batja", BojaBobice.CRNA)
         s("Bijela lejdi", BojaBobice.BIJELA)
+        s("Bila Nadija", BojaBobice.BIJELA)
         s("Bogatjanovski", BojaBobice.BIJELA)
-        s("Bogema", BojaBobice.ROZA)
-        s("Bravisimo", BojaBobice.CRNA)
+        s("Brit", BojaBobice.ROZA)
         s("Bronislav", BojaBobice.BIJELA)
         s("Bruno", BojaBobice.CRNA)
         s("Buba", BojaBobice.BIJELA)
         s("Crni kristal", BojaBobice.CRNA)
-        s("Damska krasunja", BojaBobice.ROZA)  // ?
+        s("Damaska krasunja", "damskakrasunja", BojaBobice.ROZA)   // preimenovana, ključ ostaje stari
         s("Damski ugodnik", BojaBobice.BIJELA)
         s("Dikson", BojaBobice.ROZA)
-        s("Dnjeprovski suvenir", BojaBobice.ROZA)  // ?
-        s("Dzoker", BojaBobice.ROZA)
-        s("Elina", BojaBobice.ROZA)  // ?
+        s("Dinjka", BojaBobice.ROZA)
+        s("Dnjeprovski suvenir", BojaBobice.CRNA)
+        s("Džoker", BojaBobice.ROZA)
+        s("Eldorado Višniveckog", BojaBobice.BIJELA)
+        s("Elina", BojaBobice.BIJELA)
         s("Emir", BojaBobice.CRNA)
-        s("Energodar", BojaBobice.BIJELA)
-        s("Etjud", BojaBobice.CRNA)  // ?
-        s("Everest", BojaBobice.CRNA)
+        s("Energodar", BojaBobice.CRNA)
+        s("Etjud", BojaBobice.CRNA)
+        s("Everest", BojaBobice.ROZA)
+        s("Galahad", BojaBobice.BIJELA)
+        s("Gelios", BojaBobice.ROZA)
+        s("Gerold", BojaBobice.BIJELA)
         s("Glamur", BojaBobice.ROZA)
         s("Grafinija", BojaBobice.CRNA)
-        s("Halloween", BojaBobice.CRNA)
+        s("Halloween", "halloween", BojaBobice.ROZA, true)   // kišmiš, a naziv to ne kaže
         s("Halloween 2", BojaBobice.ROZA)
         s("Halloween bijeli", BojaBobice.BIJELA)
         s("Hilton", BojaBobice.BIJELA)
-        s("Husein Kelin Barmak", BojaBobice.BIJELA)
+        s("Hrustjašči", BojaBobice.BIJELA)
         s("Ilona", BojaBobice.ROZA)
-        s("Imperatricja", BojaBobice.ROZA)
-        s("Itum 9", BojaBobice.ROZA)  // ?
-        s("Itum 10", BojaBobice.CRNA)  // ?
-        s("Julian", BojaBobice.ROZA)
+        s("Imperatrica", "imperatricja", BojaBobice.ROZA)   // preimenovana, ključ ostaje stari
+        s("Itum 10", "itum10", BojaBobice.ROZA, true)   // kišmiš, a naziv to ne kaže
+        s("Itum 9", "itum9", BojaBobice.ROZA, true)   // kišmiš, a naziv to ne kaže
         s("Jubilej Novočerkaska", BojaBobice.ROZA)
-        s("Kameleon", BojaBobice.ROZA)
-        s("Karolina Kalugina", BojaBobice.ROZA)  // ?
+        s("Julian", BojaBobice.ROZA)
+        s("Kameleon", BojaBobice.BIJELA)
+        s("Karolina Kalugina", BojaBobice.ROZA)
         s("Kataleja", BojaBobice.ROZA)
-        s("Katalonia", BojaBobice.CRNA)
-        s("Karnaval", BojaBobice.ROZA)
+        s("Katalonija", "katalonia", BojaBobice.CRNA)   // preimenovana, ključ ostaje stari
         s("Kazanova", BojaBobice.ROZA)
         s("Kazimir", BojaBobice.BIJELA)
-        s("Kišmiš Lučistij", "kismislucistij", BojaBobice.ROZA)  // ispravljen tipfeler "Kišimiš"
-        s("Kišmiš Alisa iz zemlje čuda", BojaBobice.ROZA)
         s("Kišmiš Ararat", BojaBobice.BIJELA)
         s("Kišmiš Avatar", BojaBobice.CRNA)
         s("Kišmiš Brat Vavilona", BojaBobice.ROZA)
-        s("Kišmiš Čornobaivka", BojaBobice.ROZA)  // ?
         s("Kišmiš Cimus", BojaBobice.BIJELA)
+        s("Kišmiš Compassion", BojaBobice.BIJELA)
         s("Kišmiš Geliodor", BojaBobice.BIJELA)
-        s("Kišmiš Jumbo", BojaBobice.ROZA)  // ?
+        s("Kišmiš Jumbo", BojaBobice.BIJELA)
         s("Kišmiš Lamborghini", BojaBobice.BIJELA)
         s("Kišmiš Land Kruzer", BojaBobice.BIJELA)
-        s("Kišmiš marmeladnij", BojaBobice.ROZA)
-        s("Kišmiš Pandora", BojaBobice.ROZA)  // ?
+        s("Kišmiš Lučistij", BojaBobice.ROZA)
+        s("Kišmiš Marmeladnij", BojaBobice.ROZA)
+        s("Kišmiš Maula", BojaBobice.CRNA)
+        s("Kišmiš Mystic Dream", BojaBobice.CRNA)
+        s("Kišmiš Pandora", BojaBobice.CRNA)
         s("Kišmiš Ratatuj", BojaBobice.BIJELA)
+        s("Kišmiš Samuraj", BojaBobice.CRNA)
         s("Kišmiš Solomija", BojaBobice.BIJELA)
-        s("Kišmiš Šarlota", BojaBobice.CRNA)
+        s("Kišmiš Stoletie", "stoletie", BojaBobice.BIJELA)   // preimenovana, ključ ostaje stari
+        s("Kišmiš Sunny Pop", BojaBobice.BIJELA)
         s("Kišmiš Veles", BojaBobice.ROZA)
-        s("KM Samuraj", "kismissamuraj", BojaBobice.ROZA)  // ? ključ uparen sa fajlovima
+        s("Kišmiš Čornobaivka", BojaBobice.CRNA)
+        s("Kišmiš Šarlota", BojaBobice.ROZA)
+        s("Kišmiš Šćelkunčik", "scelkuncik", BojaBobice.ROZA)   // preimenovana, ključ ostaje stari
         s("Kodrianka", BojaBobice.CRNA)
-        s("Krasava", BojaBobice.BIJELA)
+        s("Krasava", BojaBobice.CRNA)
         s("Ksenija", BojaBobice.ROZA)
-        s("Kumir", BojaBobice.ROZA)  // ?
+        s("Kumir", BojaBobice.CRNA)
         s("Kvartet", BojaBobice.CRNA)
         s("Landiš", BojaBobice.BIJELA)
         s("Maljčik s paljčik", BojaBobice.BIJELA)
         s("Marmeladka", BojaBobice.CRNA)
         s("Maša", BojaBobice.ROZA)
-        s("Moldavia", BojaBobice.CRNA)
+        s("Moldavija", "moldavia", BojaBobice.CRNA)   // preimenovana, ključ ostaje stari
         s("Mon Blan", BojaBobice.BIJELA)
         s("Mustang", BojaBobice.CRNA)
-        s("Pamjati Bronislava", BojaBobice.CRNA)
+        s("Nadežda AZOS", BojaBobice.CRNA)
+        s("Nasoloda", BojaBobice.ROZA)
+        s("Peljustka trojandi", BojaBobice.ROZA)
         s("Pervenec rani", BojaBobice.CRNA)
-        s("Podarok Energodaru", BojaBobice.BIJELA)
-        s("Podarok nesvetaja", BojaBobice.BIJELA)
+        s("Podarok nesvetaja", BojaBobice.CRNA)
         s("Polonez 50", BojaBobice.ROZA)
-        s("Poltavski manjukur", BojaBobice.ROZA)
+        s("Poltavski landiš", BojaBobice.BIJELA)
+        s("Poltavski zemljanični", BojaBobice.ROZA)
         s("Pompei", BojaBobice.CRNA)
         s("Poslanik", BojaBobice.CRNA)
+        s("Premium", BojaBobice.ROZA)
         s("Preobraženje", BojaBobice.ROZA)
         s("Rafinad", BojaBobice.BIJELA)
         s("Rambo", BojaBobice.CRNA)
-        s("Rombik", BojaBobice.CRNA)
+        s("Red King", BojaBobice.ROZA)
         s("Romansa", BojaBobice.ROZA)
+        s("Rombik", BojaBobice.CRNA)
         s("Rubinov Jubilej", BojaBobice.ROZA)
         s("Rumejka", BojaBobice.ROZA)
         s("Rusko rano", BojaBobice.BIJELA)
         s("Sfinks", BojaBobice.CRNA)
-        s("Sjećanje na učitelja", BojaBobice.BIJELA)
+        s("Sjećanje na Bronislava", "pamjatibronislava", BojaBobice.CRNA)   // preimenovana, ključ ostaje stari
+        s("Sjećanje na učitelja", BojaBobice.ROZA)
         s("Slava Ukrajine", BojaBobice.BIJELA)
         s("Standart", BojaBobice.BIJELA)
-        s("Stoletie", BojaBobice.BIJELA)
         s("Striž", BojaBobice.CRNA)
-        s("Sugra 48", BojaBobice.ROZA)  // ?
-        s("Sugra 53", BojaBobice.BIJELA)  // ?
-        s("Sweet Celebration", BojaBobice.ROZA)  // ?
-        s("Šarada", BojaBobice.CRNA)
-        s("Šćelkunčik", BojaBobice.ROZA)
+        s("Sugra 48", "sugra48", BojaBobice.CRNA, true)   // kišmiš, a naziv to ne kaže
+        s("Sugra 53", "sugra53", BojaBobice.ROZA, true)   // kišmiš, a naziv to ne kaže
+        s("Sweet Celebration", "sweetcelebration", BojaBobice.ROZA, true)   // kišmiš, a naziv to ne kaže
+        s("Tabu KS", BojaBobice.BIJELA)
         s("Tajson", BojaBobice.CRNA)
         s("Taldun", BojaBobice.ROZA)
-        s("Timoša", BojaBobice.BIJELA)  // ? (nema slike ni opisa)
+        s("Timoša", BojaBobice.ROZA)
         s("Urum", BojaBobice.ROZA)
-        s("Vatra", BojaBobice.CRNA)
-        s("Veljur", BojaBobice.CRNA)
-        s("Velora", BojaBobice.ROZA)  // ?
-        s("Viktor", BojaBobice.ROZA)
+        s("Vatra", BojaBobice.ROZA)
+        s("Vavilon", BojaBobice.CRNA)
+        s("Veljur", BojaBobice.ROZA)
+        s("Velora", BojaBobice.CRNA)
         s("Vzljot", BojaBobice.BIJELA)
         s("Zolotij telec", BojaBobice.BIJELA)
+        s("Čorna trojanda", BojaBobice.CRNA)
+        s("Šarada", BojaBobice.CRNA)
         postaviListu(ugradjene)
     }
 

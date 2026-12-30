@@ -8,7 +8,7 @@ data class Tretman(val tekst: String?, val vrijemeAzuriranja: Long = 0) {
 }
 
 object Tretmani {
-    /** Ista godina kao na Androidu (TretmaniActivity.GODINA). */
+    /** Samo putanja u bazi (tretmani/2026), ista kao na Androidu; ne mijenja se i ne prikazuje. */
     const val GODINA = "2026"
 
     val MJESECI_KEY = listOf(

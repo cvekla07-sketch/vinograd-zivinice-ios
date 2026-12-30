@@ -105,7 +105,7 @@ fun TretmaniEkran(nav: Navigator) {
     LaunchedEffect(Unit) { popunjeni = Tretmani.popunjeniMjeseci() }
 
     Column(Modifier.fillMaxSize().background(Boje.Krem)) {
-        ZaglavljeEkrana("Plan zaštite", "Mjesečni tretmani vinove loze · ${Tretmani.GODINA}", nav)
+        ZaglavljeEkrana("Plan zaštite", "Mjesečni tretmani vinove loze", nav)
 
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
@@ -192,7 +192,7 @@ fun DetaljiTretmanaEkran(mjesecKey: String, nav: Navigator) {
     }
 
     Column(Modifier.fillMaxSize().background(Boje.Krem)) {
-        ZaglavljeEkrana(naziv, "Plan zaštite · ${Tretmani.GODINA}", nav)
+        ZaglavljeEkrana(naziv, "Plan zaštite", nav)
 
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())

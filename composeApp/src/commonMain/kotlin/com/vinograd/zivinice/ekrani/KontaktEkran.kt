@@ -170,7 +170,7 @@ fun KontaktEkran(nav: Navigator) {
                 }
 
                 Text(
-                    "🍇 Vinograd Živinice · 2026", color = Boje.TekstSvijetli, fontSize = 11.sp,
+                    "🍇 Vinograd Živinice", color = Boje.TekstSvijetli, fontSize = 11.sp,
                     textAlign = TextAlign.Center, fontFamily = Poppins(),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                 )

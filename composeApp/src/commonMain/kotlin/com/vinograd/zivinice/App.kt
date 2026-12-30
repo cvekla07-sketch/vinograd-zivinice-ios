@@ -32,6 +32,7 @@ import com.vinograd.zivinice.ekrani.RezervacijaEkran
 import com.vinograd.zivinice.ekrani.SlikaPrekoEkran
 import com.vinograd.zivinice.ekrani.TretmaniEkran
 import com.vinograd.zivinice.ekrani.VodicEkran
+import com.vinograd.zivinice.platform.otvoriLink
 import com.vinograd.zivinice.platform.traziDozvoluNotif
 import com.vinograd.zivinice.podaci.Cjenovnik
 import com.vinograd.zivinice.podaci.Objave
@@ -80,7 +81,7 @@ fun App() {
             "cjenovnik" -> nav.otvori(Ekran.Cjenovnik)
             "katalog" -> nav.otvori(Ekran.Katalog)
             "novosti" -> nav.otvori(Ekran.Novosti)
-            // "verzija" → App Store stranica nakon objave (Dio 7); do tada samo početna
+            "verzija" -> otvoriLink("https://apps.apple.com/app/id6828112805")   // nova verzija u App Storeu
         }
         PushEkran.obradjeno()
     }
