@@ -126,6 +126,7 @@ object Cjenovnik {
 
     /** Provjera prije slanja narudžbe: redovi za stavke koje više nisu dostupne ("" = sve u redu). */
     fun provjeriKorpu(stavke: List<StavkaKorpe>): String = stavke.mapNotNull { s ->
+        if (Sorte.obrisana(s.sorta)) return@mapNotNull "${s.sorta}: nema na stanju"
         val c = cijenaZaNaziv(s.sorta) ?: return@mapNotNull null
         when {
             !c.naStanju(s.tip) -> "${s.sorta}: nema na stanju"

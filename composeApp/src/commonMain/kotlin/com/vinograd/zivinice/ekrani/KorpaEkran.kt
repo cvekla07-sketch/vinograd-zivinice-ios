@@ -99,6 +99,8 @@ fun KorpaEkran(nav: Navigator) {
     val stavke by Korpa.stavke.collectAsState<List<StavkaKorpe>, List<StavkaKorpe>?>(initial = null)
     val cijene by Cjenovnik.mapa.collectAsState()
     val sezona by Sezona.stanje.collectAsState()
+    val sorte by Sorte.sve.collectAsState()
+    val sorteIzBaze by Sorte.izFirebase.collectAsState()
 
     val vrh = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val dno = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -112,11 +114,12 @@ fun KorpaEkran(nav: Navigator) {
     var dijalogSezona by remember { mutableStateOf(false) }
 
     val lista = stavke ?: emptyList()
-    val redovi: List<RedKorpe> = remember(lista, cijene) {
+    val redovi: List<RedKorpe> = remember(lista, cijene, sorte, sorteIzBaze) {
         lista.map { s ->
             val c: Cijena? = Cjenovnik.cijenaZaNaziv(s.sorta)
             RedKorpe(
-                s, Cjenovnik.jedinicna(s.sorta, s.tip), c == null || c.naStanju(s.tip),
+                s, Cjenovnik.jedinicna(s.sorta, s.tip),
+                !Sorte.obrisana(s.sorta) && (c == null || c.naStanju(s.tip)),
                 c?.najvise(s.tip) ?: Cijena.BEZ_OGRANICENJA,
             )
         }

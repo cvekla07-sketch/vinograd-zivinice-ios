@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vinograd.zivinice.platform.kreirajDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -30,17 +31,22 @@ object Korpa {
     private val ds by lazy { kreirajDataStore("vinograd_korpa") }
     private val KLJUC = stringPreferencesKey("stavke_json")
 
-    /** Stavke korpe — prati promjene (za značku na ikoni korpe). */
-    val stavke: Flow<List<StavkaKorpe>> get() = ds.data.map { procitaj(it[KLJUC]) }
+    /** Stavke korpe — prati promjene korpe i spiska sorti (naziv sorte se može promijeniti). */
+    val stavke: Flow<List<StavkaKorpe>> get() = combine(ds.data, Sorte.sve) { p, _ -> procitaj(p[KLJUC]) }
 
     private fun procitaj(json: String?): List<StavkaKorpe> = try {
-        parsirajNiz(json).map {
-            StavkaKorpe(
-                sorta = it.tekst("sorta")!!,
-                tip = it.tekst("tip")!!,
-                kolicina = it.dugi("kolicina")!!.toInt(),
-            )
+        val lista = mutableListOf<StavkaKorpe>()
+        parsirajNiz(json).forEach { o ->
+            // Preimenovana sorta se vidi i naručuje pod sadašnjim nazivom
+            val sorta = Sorte.sadasnjiNaziv(o.tekst("sorta")!!)
+            val tip = o.tekst("tip")!!
+            val kolicina = o.dugi("kolicina")!!.toInt()
+            // Ista sorta i tip (npr. stari i novi naziv) postaju jedna stavka
+            val i = lista.indexOfFirst { it.sorta == sorta && it.tip == tip }
+            if (i >= 0) lista[i] = lista[i].copy(kolicina = lista[i].kolicina + kolicina)
+            else lista.add(StavkaKorpe(sorta, tip, kolicina))
         }
+        lista
     } catch (e: Exception) {
         emptyList()   // u slučaju greške — prazna korpa (kao Android)
     }

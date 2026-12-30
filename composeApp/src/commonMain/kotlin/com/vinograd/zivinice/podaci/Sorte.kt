@@ -199,8 +199,19 @@ object Sorte {
     fun poNazivu(naziv: String?): Sorta? = naziv?.let { poNazivu[it] }
     fun poKljucu(kljuc: String?): Sorta? = kljuc?.let { poKljucu[it] }
 
-    /** Ključ za sortu po nazivu — koristi override ako postoji (npr. KM Samuraj). */
-    fun kljucZa(naziv: String): String = poNazivu(naziv)?.kljuc ?: kljucOd(naziv)
+    /** Ključ za sortu po nazivu. Radi i za stari naziv preimenovane sorte (npr. iz korpe). */
+    fun kljucZa(naziv: String): String = poNazivu(naziv)?.kljuc
+        // Jedina preimenovana sorta čiji se ključ ne može izvesti iz starog naziva
+        ?: if (naziv == "KM Samuraj") "kismissamuraj" else kljucOd(naziv)
+
+    /** Sadašnji naziv sorte; za nepoznatu sortu vraća naziv kakav jeste. */
+    fun sadasnjiNaziv(naziv: String): String = poKljucu(kljucZa(naziv))?.naziv ?: naziv
+
+    /**
+     * Sorte više nema u ponudi (obrisana je u adminu).
+     * Zna se tek kad spisak stigne iz baze; bez interneta vraća false.
+     */
+    fun obrisana(naziv: String): Boolean = _izFirebase.value && poKljucu(kljucZa(naziv)) == null
 
     /** Opis: iz Firebasea ako postoji, inače iz ugrađenog fajla; null ako nema. */
     suspend fun opis(s: Sorta): String? = s.opis ?: opisSorte(s.kljuc)
