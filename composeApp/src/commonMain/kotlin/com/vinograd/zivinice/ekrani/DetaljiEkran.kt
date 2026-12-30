@@ -61,14 +61,17 @@ import com.vinograd.zivinice.Navigator
 import com.vinograd.zivinice.podaci.JednomNaEkranu
 import com.vinograd.zivinice.podaci.Stat
 import com.vinograd.zivinice.opisSorte
+import com.vinograd.zivinice.platform.otvoriLinkJavi
 import com.vinograd.zivinice.podaci.Cijena
 import com.vinograd.zivinice.podaci.Cjenovnik
 import com.vinograd.zivinice.podaci.Granica
 import com.vinograd.zivinice.podaci.Korpa
+import com.vinograd.zivinice.podaci.OpisVideo
 import com.vinograd.zivinice.podaci.Sezona
 import com.vinograd.zivinice.podaci.Sorte
 import com.vinograd.zivinice.resources.Res
 import com.vinograd.zivinice.resources.ic_arrow_back
+import com.vinograd.zivinice.resources.ic_arrow_right
 import com.vinograd.zivinice.resources.ic_calculate
 import com.vinograd.zivinice.resources.ic_cart
 import com.vinograd.zivinice.resources.ic_minus
@@ -107,6 +110,8 @@ fun DetaljiEkran(naziv: String, nav: Navigator) {
         opis = if (sorta != null) Sorte.opis(sorta) else opisSorte(kljuc)
         opisUcitan = true
     }
+    // Link na video se izdvoji iz opisa; umjesto njega se vidi dugme
+    val opisVideo = remember(opis) { OpisVideo.iz(opis) }
 
     // Cijene + stanje (osvjeziCijene)
     val c = cijene[kljuc]
@@ -173,6 +178,21 @@ fun DetaljiEkran(naziv: String, nav: Navigator) {
             poruke.showSnackbar(tekst, duration = SnackbarDuration.Indefinite)
             tajmer.cancel()
             granicaPrikazana = false
+        }
+    }
+
+    /** Otvara video u Facebook aplikaciji ili pregledniku. */
+    fun otvoriVideo(link: String) {
+        otvoriLinkJavi(link) { uspjeh ->
+            if (!uspjeh) scope.launch {
+                poruke.currentSnackbarData?.dismiss()
+                val tajmer = launch {
+                    delay(TRAJANJE_PORUKE_MS)
+                    poruke.currentSnackbarData?.dismiss()
+                }
+                poruke.showSnackbar("Video se trenutno ne može otvoriti", duration = SnackbarDuration.Indefinite)
+                tajmer.cancel()
+            }
         }
     }
 
@@ -288,13 +308,33 @@ fun DetaljiEkran(naziv: String, nav: Navigator) {
                     )
                 }
 
+                // Video sorte (vidi se samo kad u opisu postoji link)
+                opisVideo.link?.let { link ->
+                    Row(
+                        Modifier.padding(top = 12.dp).fillMaxWidth().height(48.dp)
+                            .clip(RoundedCornerShape(100.dp)).background(Boje.ZelenaPastel)
+                            .clickable { otvoriVideo(link) }
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "▶  Pogledaj video sorte", fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            color = Boje.ZelenaTamna, fontFamily = Poppins(), modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            painterResource(Res.drawable.ic_arrow_right), contentDescription = null,
+                            tint = Boje.ZelenaTamna, modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
                 // Opis
                 Text(
                     "O SORTI", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Boje.TekstSvijetli,
                     fontFamily = Poppins(), letterSpacing = 0.12.em, modifier = Modifier.padding(top = 22.dp),
                 )
                 Text(
-                    if (!opisUcitan) "" else opis?.ifEmpty { null } ?: "Opis za ovu sortu još nije dostupan.",
+                    if (!opisUcitan) "" else opisVideo.tekst.ifEmpty { "Opis za ovu sortu još nije dostupan." },
                     fontSize = 14.sp, lineHeight = 22.sp, color = Color(0xFF3D4A40), fontFamily = Poppins(),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
